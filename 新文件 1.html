@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>精選歌手熱門歌單</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-main: #ffffff;
+            --text-sub: #b3b3b3;
+            --accent: #e50914;
+            --accent-hover: #ff1e27;
+            --border-color: #333333;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 2rem 1rem;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        header h1 {
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+        header p {
+            color: var(--text-sub);
+            font-size: 1rem;
+        }
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+        .filter-btn {
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+        }
+        .artist-tag {
+            display: inline-block;
+            background-color: rgba(229, 9, 20, 0.15);
+            color: #ff4d57;
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            width: fit-content;
+        }
+        .song-title {
+            font-size: 1.35rem;
+            margin-bottom: 0.75rem;
+        }
+        .yt-link {
+            display: inline-block;
+            background-color: var(--accent);
+            color: #fff;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-align: center;
+            transition: background-color 0.2s;
+        }
+        .yt-link:hover {
+            background-color: var(--accent-hover);
+        }
+        .lyrics-box {
+            background-color: #161616;
+            border-radius: 8px;
+            padding: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-sub);
+            max-height: 180px;
+            overflow-y: auto;
+            border: 1px solid #2a2a2a;
+        }
+        .lyrics-box h4 {
+            color: var(--text-main);
+            font-size: 0.95rem;
+            margin-bottom: 0.4rem;
+        }
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            color: var(--text-sub);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>專屬精選歌單</h1>
+        <p>點擊下方標籤可快速篩選歌手，並直接前往 YouTube 聆聽</p>
+    </header>
+
+    <div class="filter-bar" id="filterBar">
+        <button class="filter-btn active" onclick="filterSongs('all', this)">全部歌手</button>
+    </div>
+
+    <div class="container" id="songGrid"></div>
+
+    <footer>
+        <p>提示：可在 HTML 檔案中的 lyrics 欄位自由替換或補充完整歌詞筆記</p>
+    </footer>
+
+    <script>
+        const songs = [
+            {
+                artist: "五月天 Mayday",
+                title: "入陣曲",
+                url: "http://www.youtube.com/watch?v=DDs5bXh4erM",
+                summary: "【歌曲意境與亮點】\n以激昂搖滾節奏結合古風詞句，描寫在亂世與困境中不屈服、無悔堅持信念的熱血精神。"
+            },
+            {
+                artist: "TOP BARRY",
+                title: "一半一半",
+                url: "http://www.youtube.com/watch?v=_5HjQKiriTo",
+                summary: "【歌曲意境與亮點】\n旋律說唱風格，細膩刻畫感情走入尾聲時，內心在愛與恨、留戀與放手之間拉扯的矛盾情緒。"
+            },
+            {
+                artist: "承桓",
+                title: "座位",
+                url: "http://www.youtube.com/watch?v=drQppFxr_vo",
+                summary: "【歌曲意境與亮點】\n深情傷感流行曲，訴說看著曾經屬於自己的位置被他人取代，只能選擇退場並默默祝福的無奈。"
+            },
+            {
+                artist: "李聖傑 Sam Lee",
+                title: "經典情歌精選（痴心絕對／手放開等）",
+                url: "http://www.youtube.com/watch?v=t7ZoVwJOy3k",
+                summary: "【歌曲意境與亮點】\n收錄多首華語 KTV 必點經典，以極具穿透力的深情嗓音詮釋愛情裡的執著、成全與遺憾。"
+            },
+            {
+                artist: "林俊傑 JJ Lin",
+                title: "經典代表作精選（修煉愛情／可惜沒如果等）",
+                url: "http://www.youtube.com/watch?v=g6nXcI7miDI",
+                summary: "【歌曲意境與亮點】\n融合細膩鋼琴與弦樂編曲，唱出對過往感情的反思、成長中的遺憾以及學會釋懷的心境。"
+            },
+            {
+                artist: "BRIM",
+                title: "gotaway",
+                url: "http://www.youtube.com/watch?v=TJerWD9H5KA",
+                summary: "【歌曲意境與亮點】\n節奏輕快且具氛圍感的獨立流行單曲，營造想暫時遠離喧囂、沉浸在自我空間的聽覺體驗。"
+            },
+            {
+                artist: "charlieonnafriday",
+                title: "Enough",
+                url: "http://www.youtube.com/watch?v=U2D-W-Lx0FA",
+                summary: "【歌曲意境與亮點】\n歐美流行嘻哈曲風，歌詞直白表達對虛假承諾的厭倦，決心揮別消耗自己的關係、重新出發。"
+            },
+            {
+                artist: "頑童MJ116",
+                title: "SPOTLIGHT",
+                url: "http://www.youtube.com/watch?v=hDj47GTTjpQ",
+                summary: "【歌曲意境與亮點】\n帶有異國吉普賽吉他旋律的嘻哈情歌，以直率幽默的口吻讚美心儀對象如同自帶聚光燈般耀眼。"
+            },
+            {
+                artist: "彈殼 Danko",
+                title: "懷抱",
+                url: "http://www.youtube.com/watch?v=N04y3zeu4Sg",
+                summary: "【歌曲意境與亮點】\n展現鐵漢柔情一面的旋律說唱，表達想為重要的人遮風擋雨、打造無憂世界的溫暖承諾。"
+            }
+        ];
+
+        const grid = document.getElementById("songGrid");
+        const filterBar = document.getElementById("filterBar");
+
+        // 動態產生篩選按鈕
+        songs.forEach(song => {
+            const btn = document.createElement("button");
+            btn.className = "filter-btn";
+            btn.textContent = song.artist;
+            btn.onclick = () => filterSongs(song.artist, btn);
+            filterBar.appendChild(btn);
+        });
+
+        // 渲染卡片
+        function renderCards(filterArtist) {
+            grid.innerHTML = "";
+            const filtered = filterArtist === "all" 
+                ? songs 
+                : songs.filter(s => s.artist === filterArtist);
+
+            filtered.forEach(song => {
+                const card = document.createElement("div");
+                card.className = "card";
+                card.innerHTML = `
+                    <div>
+                        <span class="artist-tag">${song.artist}</span>
+                        <h3 class="song-title">${song.title}</h3>
+                        <a href="${song.url}" target="_blank" rel="noopener noreferrer" class="yt-link">▶ 前往 YouTube 觀看</a>
+                    </div>
+                    <div class="lyrics-box">
+                        <h4>歌曲簡介 / 歌詞筆記區</h4>
+                        <p style="white-space: pre-line;">${song.summary}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterSongs(artist, clickedBtn) {
+            document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+            clickedBtn.classList.add("active");
+            renderCards(artist);
+        }
+
+        // 初始化顯示全部
+        renderCards("all");
+    </script>
+</body>
+</html>
